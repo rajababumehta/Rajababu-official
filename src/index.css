@@ -107,6 +107,40 @@
   -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
+/* Tactile CTA light-sweep sheen */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.65s var(--ease);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::before {
+  transform: translateX(300%) skewX(-18deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-halo,
+  .animate-orbit,
+  .animate-bob,
+  .animate-marquee,
+  .ac::after {
+    animation: none !important;
+  }
+  .btn-sheen::before {
+    display: none !important;
+  }
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 7px;

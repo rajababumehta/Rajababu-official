@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Header } from './components/Header';
 import { AboutSection } from './components/AboutSection';
@@ -17,6 +18,7 @@ import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
 import { AdminModal } from './components/AdminModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PostsFeedView } from './components/PostsFeedView';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 
 import { Language, Moment, Comment, SystemSettings, ClipzoneImage, FeedPost } from './types';
 import {
@@ -586,9 +588,13 @@ export default function App() {
   const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
 
   return (
-    <div className="min-h-screen bg-[#0a0b0e] text-[#f6f3f2] flex flex-col selection:bg-[#e4342f] selection:text-white relative overflow-x-hidden">
-      {/* Toast Notification Container */}
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#0a0b0e] text-[#f6f3f2] flex flex-col selection:bg-[#e4342f] selection:text-white relative overflow-x-hidden">
+        {/* Scroll Reading Progress Bar */}
+        <ScrollProgressBar />
+
+        {/* Toast Notification Container */}
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
       {/* Sticky Navigation Bar */}
       {!isPostsViewOpen && (
@@ -678,8 +684,9 @@ export default function App() {
         />
       )}
 
-      {/* PWA Offline Connectivity Indicator */}
-      <OfflineIndicator />
-    </div>
+        {/* PWA Offline Connectivity Indicator */}
+        <OfflineIndicator />
+      </div>
+    </MotionConfig>
   );
 }

@@ -1,15 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import {
-  Sparkles,
   ArrowRight,
-  Code,
-  Layers,
-  Cpu,
-  Globe,
-  Terminal,
 } from 'lucide-react';
 import { Language, ProfileSettings } from '../types';
+import { EDITORIAL_EASE } from './MotionPrimitives';
 
 interface HeaderProps {
   language: Language;
@@ -23,6 +18,13 @@ export const Header: React.FC<HeaderProps> = ({
   profile,
 }) => {
   const heroImageSrc = profile.heroImage || '/hero-portrait.png';
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 42]);
+  const glowParallaxY = useTransform(scrollYProgress, [0, 1], [0, -30]);
 
   const rolesEn = [
     'Founder of HamroLms',
@@ -230,12 +232,19 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       {/* ================= HERO SECTION (matching dhruvrathee.com #hero) ================= */}
       <section
+        ref={heroRef}
         id="home"
         className="relative pt-[130px] sm:pt-[150px] lg:pt-[170px] pb-16 sm:pb-24 overflow-hidden bg-[#0a0b0e]"
       >
         {/* Ambient Warm Shafts & Glow (matching dhruvrathee.com ambient lighting) */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-gradient-to-tr from-[#e4342f]/10 via-[#ff6a4d]/5 to-transparent rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-20 right-10 w-[380px] h-[380px] bg-[#e4342f]/8 rounded-full blur-[90px] pointer-events-none" />
+        <motion.div
+          style={{ y: glowParallaxY }}
+          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-gradient-to-tr from-[#e4342f]/10 via-[#ff6a4d]/5 to-transparent rounded-full blur-[120px] pointer-events-none"
+        />
+        <motion.div
+          style={{ y: glowParallaxY }}
+          className="absolute top-20 right-10 w-[380px] h-[380px] bg-[#e4342f]/8 rounded-full blur-[90px] pointer-events-none"
+        />
 
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -243,14 +252,24 @@ export const Header: React.FC<HeaderProps> = ({
             {/* LEFT COLUMN: Hero Copy & Headlines */}
             <div className="lg:col-span-7 flex flex-col">
               
-              {/* Context Tag matching dhruvrathee.com */}
-              <div className="flex items-center gap-2 mb-4 text-xs font-bold tracking-widest uppercase text-[#f6f3f2]/50">
-                <span className="w-2 h-2 rounded-full bg-[#e4342f] animate-pulse" />
+              {/* Context Tag */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.04, ease: EDITORIAL_EASE }}
+                className="flex items-center gap-2 mb-4 text-xs font-bold tracking-widest uppercase text-[#f6f3f2]/50"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#e4342f]" />
                 <span>{language === 'NE' ? 'वीरगञ्ज, नेपालबाट प्रत्यक्ष' : 'Official Portfolio · Birgunj, Nepal'}</span>
-              </div>
+              </motion.div>
 
               {/* Main Headline H1 with Instrument Serif styling */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-[-0.04em] leading-[1.12] text-[#f6f3f2] mb-5">
+              <motion.h1
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.1, ease: EDITORIAL_EASE }}
+                className="text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-[-0.04em] leading-[1.12] text-[#f6f3f2] mb-5"
+              >
                 <span>{profile.name || 'Rajababu Mehta'}</span>
                 <span className="block mt-1 sm:mt-2 text-3xl sm:text-4xl lg:text-[54px] font-normal">
                   <i className="font-serif italic text-[#e4342f]">
@@ -260,51 +279,77 @@ export const Header: React.FC<HeaderProps> = ({
                     {language === 'NE' ? 'डेभलपर तथा व्याख्याकर्ता' : 'that inspire.'}
                   </span>
                 </span>
-              </h1>
+              </motion.h1>
 
               {/* Dynamic Rotating Roles Ticker */}
-              <div className="h-8 flex items-center mb-5 overflow-hidden">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: EDITORIAL_EASE }}
+                className="h-8 flex items-center mb-5 overflow-hidden"
+              >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentRoleIndex + (language === 'NE' ? '-ne' : '-en')}
                     initial={{ y: 16, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: -16, opacity: 0 }}
-                    transition={{ duration: 0.35 }}
+                    transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
                     className="text-sm sm:text-base font-semibold text-[#ff8175] flex items-center gap-2"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#ff8175]" />
                     <span>{roles[currentRoleIndex]}</span>
                   </motion.div>
                 </AnimatePresence>
-              </div>
+              </motion.div>
 
               {/* Tagline / Subtitle */}
-              <p className="text-sm sm:text-base lg:text-[17px] text-[#f6f3f2]/75 leading-relaxed max-w-xl mb-8">
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.24, ease: EDITORIAL_EASE }}
+                className="text-sm sm:text-base lg:text-[17px] text-[#f6f3f2]/75 leading-relaxed max-w-xl mb-8"
+              >
                 {language === 'NE' ? profile.taglineNe : profile.taglineEn}
-              </p>
+              </motion.p>
 
-              {/* Hero CTA Buttons matching dhruvrathee.com (.hero-cta) */}
-              <div className="flex flex-wrap items-center gap-3.5 mb-8">
-                <a
+              {/* Hero CTA Buttons */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.3, ease: EDITORIAL_EASE }}
+                className="flex flex-wrap items-center gap-3.5 mb-8"
+              >
+                <motion.a
                   href="#contact"
-                  className="px-6 py-3.5 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white font-bold text-sm tracking-tight shadow-[0_10px_28px_-6px_rgba(228,52,47,0.8)] transition-all hover:scale-[1.02] flex items-center gap-2"
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                  className="btn-sheen px-6 py-3.5 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white font-bold text-sm tracking-tight shadow-[0_10px_28px_-6px_rgba(228,52,47,0.8)] transition-colors flex items-center gap-2 group"
                 >
                   <span>{language === 'NE' ? '⚡ मसँग सहकार्य गर्नुहोस्' : '⚡ Work With Me'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </motion.a>
 
-                <a
+                <motion.a
                   href="#services"
-                  className="px-6 py-3.5 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.08)] border border-[rgba(255,240,238,0.12)] text-[#f6f3f2] font-semibold text-sm transition-all flex items-center gap-2"
+                  whileHover={{ scale: 1.02, y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                  className="px-6 py-3.5 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.08)] border border-[rgba(255,240,238,0.12)] hover:border-[rgba(255,240,238,0.25)] text-[#f6f3f2] font-semibold text-sm transition-colors flex items-center gap-2 group"
                 >
-                  <span>{language === 'NE' ? 'सेवाहरू हेर्नुहोस् →' : 'See Deliverables →'}</span>
-                </a>
-              </div>
+                  <span>{language === 'NE' ? 'सेवाहरू हेर्नुहोस्' : 'See Deliverables'}</span>
+                  <span className="transition-transform duration-300 group-hover:translate-x-1 text-[#e4342f]">→</span>
+                </motion.a>
+              </motion.div>
 
-              {/* Topics / Ticker Bar matching dhruvrathee.com (.topics) */}
-              <div className="pt-6 border-t border-[rgba(255,240,238,0.08)] flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-[13px] text-[#f6f3f2]/55">
-                <span className="w-2 h-2 rounded-full bg-[#ff6a4d] animate-pulse shrink-0" />
+              {/* Topics / Ticker Bar */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.38, ease: EDITORIAL_EASE }}
+                className="pt-6 border-t border-[rgba(255,240,238,0.08)] flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-[13px] text-[#f6f3f2]/55"
+              >
                 <span className="font-bold text-[#f6f3f2]">{language === 'NE' ? 'मुख्य क्षेत्रहरू:' : 'Focus & Expertise:'}</span>
                 <span className="text-[#f6f3f2]/80">AI Websites</span>
                 <span className="text-[#f6f3f2]/30">·</span>
@@ -313,13 +358,23 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-[#f6f3f2]/80">AI Explanations</span>
                 <span className="text-[#f6f3f2]/30">·</span>
                 <span className="text-[#f6f3f2]/80">Birgunj, Nepal</span>
-              </div>
+              </motion.div>
 
             </div>
 
-            {/* RIGHT COLUMN: The Centerpiece Portrait matching dhruvrathee.com */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-square">
+            {/* RIGHT COLUMN: The Centerpiece Portrait with subtle scroll parallax & spring entrance */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.16, ease: EDITORIAL_EASE }}
+              style={{ y: portraitParallaxY }}
+              className="lg:col-span-5 flex justify-center lg:justify-end"
+            >
+              <motion.div
+                whileHover={{ y: -4 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-square"
+              >
                 
                 {/* Conic Halo Glow behind photo */}
                 <div className="absolute -inset-[12%] rounded-full z-0 bg-[conic-gradient(from_0deg,rgba(228,52,47,0.38),rgba(255,106,77,0.28)_32%,rgba(255,176,142,0.22)_58%,transparent_76%,rgba(228,52,47,0.38))] blur-[34px] animate-halo pointer-events-none" />
@@ -347,14 +402,18 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#0a0b0e]/85 via-[#0a0b0e]/20 to-transparent" />
 
                   {/* Corner Viewfinder Brackets (.bracket.tl and .bracket.br) */}
-                  <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#e4342f] rounded-tl pointer-events-none" />
-                  <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[#ff6a4d] rounded-br pointer-events-none" />
+                  <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#e4342f] rounded-tl pointer-events-none transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[#ff6a4d] rounded-br pointer-events-none transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
                 </div>
 
-                {/* Floating Caption Chip matching dhruvrathee.com (.p-chip) */}
-                <div className="absolute -bottom-4 -left-3 sm:-left-6 z-20 bg-[#0d0e12]/92 backdrop-blur-xl border border-[rgba(255,240,238,0.15)] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_24px_50px_-15px_rgba(0,0,0,0.95)] animate-bob">
+                {/* Floating Caption Chip (.p-chip) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.55, delay: 0.36, ease: EDITORIAL_EASE }}
+                  className="absolute -bottom-4 -left-3 sm:-left-6 z-20 bg-[#0d0e12]/92 backdrop-blur-xl border border-[rgba(255,240,238,0.15)] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_24px_50px_-15px_rgba(0,0,0,0.95)] animate-bob"
+                >
                   <div className="text-[10px] tracking-[0.16em] uppercase text-[#f6f3f2]/50 font-extrabold flex items-center gap-2 mb-1">
-                    <span className="w-2 h-2 rounded-full bg-[#ff6a4d] animate-pulse" />
                     <span>{language === 'NE' ? 'संस्थापक तथा सर्जक' : 'Be the change'}</span>
                   </div>
                   <b className="block font-serif italic text-lg sm:text-xl text-[#f6f3f2] font-normal leading-tight">
@@ -362,40 +421,40 @@ export const Header: React.FC<HeaderProps> = ({
                       ? '“तपाईं जे परिवर्तन चाहनुहुन्छ, आफैं बन्नुहोस्”'
                       : '“Be the change you want to see”'}
                   </b>
-                </div>
+                </motion.div>
 
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
           </div>
         </div>
       </section>
 
-      {/* ================= CREDITS & TECHNOLOGY STRIP (matching dhruvrathee.com .strip) ================= */}
+      {/* ================= CREDITS & TECHNOLOGY STRIP ================= */}
       <div className="border-y border-[rgba(255,240,238,0.08)] py-6 sm:py-7 bg-[rgba(255,255,255,0.015)] overflow-hidden">
         <div className="max-w-[1180px] mx-auto px-4 mb-4 text-center">
           <div className="text-[10.5px] font-extrabold tracking-[0.22em] uppercase text-[#f6f3f2]/40 flex items-center justify-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e4342f]" />
             <span>{language === 'NE' ? 'प्रविधि तथा प्लेटफर्महरू' : 'Technologies & Modern Stack'}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e4342f]" />
           </div>
         </div>
 
         {/* Infinite Running Marquee with Official Company Logos */}
-        <div className="relative w-full overflow-hidden mask-fade py-1">
+        <div className="relative w-full overflow-hidden mask-fade py-1.5">
           <div className="animate-marquee flex items-center gap-5 sm:gap-6 tracking-wide">
             {techItems.concat(techItems).map((tech, idx) => (
-              <div
+              <motion.div
                 key={idx}
-                className="flex items-center gap-3 px-4 py-2 rounded-xl transition-all whitespace-nowrap cursor-default group bg-[rgba(255,255,255,0.035)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/50 hover:bg-[rgba(255,255,255,0.065)] hover:shadow-[0_8px_24px_-6px_rgba(228,52,47,0.3)]"
+                whileHover={{ y: -2, scale: 1.04 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                className="flex items-center gap-3 px-4 py-2 rounded-xl transition-colors whitespace-nowrap cursor-default group bg-[rgba(255,255,255,0.035)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/50 hover:bg-[rgba(255,255,255,0.075)] hover:shadow-[0_8px_24px_-6px_rgba(228,52,47,0.3)]"
               >
-                <div className="w-5 h-5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-5 h-5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-200">
                   {tech.logo}
                 </div>
                 <span className="font-bold text-xs sm:text-[13px] tracking-tight transition-colors text-[#f6f3f2]/85 group-hover:text-white">
                   {tech.name}
                 </span>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

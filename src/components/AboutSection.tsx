@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ExternalLink,
   ShieldCheck,
-  Sparkles,
   Maximize2,
   X,
   ChevronRight,
 } from 'lucide-react';
 import { AboutSettings, Language } from '../types';
+import { CountUpNumber, EDITORIAL_EASE, Reveal } from './MotionPrimitives';
 
 interface AboutSectionProps {
   language: Language;
@@ -58,9 +59,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header matching dhruvrathee.com (.sh) */}
-        <div className="mb-12 sm:mb-16">
+        <Reveal className="mb-12 sm:mb-16">
           <div className="flex items-center gap-2 mb-3 text-xs font-bold tracking-widest uppercase text-[#f6f3f2]/50">
-            <span className="w-2 h-2 rounded-full bg-[#e4342f] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#e4342f]" />
             <span>{language === 'NE' ? 'मेरो यात्रा तथा परिचय' : 'Background & Journey'}</span>
           </div>
           
@@ -81,18 +82,20 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               ? 'HamroLms का संस्थापक (Founder), एआई वेबसाइट डेभलपर तथा प्रविधि व्याख्याकर्ता, वीरगञ्ज, नेपाल।'
               : 'Founder of HamroLms. AI Website Developer & Tech Explainer based in Birgunj, Nepal.'}
           </p>
-        </div>
+        </Reveal>
 
         {/* Two-Column Grid matching dhruvrathee.com (.who-grid) */}
         <div className="who-grid">
           
           {/* ========================================================
-             LEFT COLUMN: Main Photo (.who-photo) + 3-Photo Strip (.photo-strip)
+             LEFT COLUMN: Main Photo (.who-photo) + Photo Strip (.photo-strip)
              ======================================================== */}
-          <div className="space-y-4">
+          <Reveal delay={0.06} className="space-y-4">
             
             {/* Main Featured Photo Box (.who-photo) */}
-            <div
+            <motion.div
+              whileTap={{ scale: 0.99 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               className="who-photo group cursor-pointer"
               onClick={() => setActivePhotoModal('/hero-portrait.png')}
               title="Click to view full photo"
@@ -126,13 +129,18 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     : 'Founder of HamroLms & AI Website Developer. Based in Birgunj, Nepal.'}
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Dhruv Rathee 3-Image Photo Strip (.photo-strip) */}
+            {/* Photo Strip (.photo-strip) */}
             <div className="photo-strip">
               {photoStrip.map((p, idx) => (
-                <figure
+                <motion.figure
                   key={idx}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: 0.1 + idx * 0.08, ease: EDITORIAL_EASE }}
+                  whileTap={{ scale: 0.97 }}
                   className="group cursor-pointer"
                   onClick={() => setActivePhotoModal(p.src)}
                   title={language === 'NE' ? p.captionNe : p.captionEn}
@@ -149,7 +157,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   <div className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <Maximize2 className="w-3 h-3" />
                   </div>
-                </figure>
+                </motion.figure>
               ))}
             </div>
 
@@ -160,7 +168,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 : 'Moments captured across Birgunj, Nepal • Rajababu Mehta'}
             </div>
 
-          </div>
+          </Reveal>
 
           {/* ========================================================
              RIGHT COLUMN: Story + Stats (.stat-row) + Awards (.awards) + Note
@@ -168,7 +176,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           <div className="space-y-6">
             
             {/* Narrative Editorial Card */}
-            <div className="p-6 sm:p-7 rounded-[22px] bg-[#101216] border border-[rgba(255,240,238,0.08)]">
+            <Reveal delay={0.08} className="p-6 sm:p-7 rounded-[22px] bg-[#101216] border border-[rgba(255,240,238,0.08)]">
               <h3 className="text-lg sm:text-xl font-bold text-[#f6f3f2] tracking-tight mb-3 flex items-center gap-2">
                 <span className="w-1.5 h-4 rounded-full bg-[#e4342f]" />
                 <span>
@@ -185,28 +193,34 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               <p className="text-xs sm:text-sm text-[#f6f3f2]/65 leading-relaxed">
                 {language === 'NE' ? cleanBio2Ne : about.bioParagraph2En}
               </p>
-            </div>
+            </Reveal>
 
-            {/* Dhruv Rathee Stat Grid (.stat-row) - 6 Verified Cards */}
-            <div className="stat-row">
+            {/* Stat Grid (.stat-row) - 6 Verified Cards with CountUp animation */}
+            <Reveal delay={0.12} className="stat-row">
               <div className="stat">
                 <span className="stat-num text-[#ff8175]">Founder</span>
                 <span className="stat-label">HamroLms Founder</span>
               </div>
               <div className="stat">
-                <span className="stat-num text-[#ff8175]">25+</span>
+                <span className="stat-num text-[#ff8175]">
+                  <CountUpNumber target={25} suffix="+" />
+                </span>
                 <span className="stat-label">
                   {language === 'NE' ? 'सम्पन्न वेबसाइट' : 'Websites Built'}
                 </span>
               </div>
               <div className="stat">
-                <span className="stat-num text-[#ff8175]">100%</span>
+                <span className="stat-num text-[#ff8175]">
+                  <CountUpNumber target={100} suffix="%" />
+                </span>
                 <span className="stat-label">
                   {language === 'NE' ? 'मोबाइल रेस्पोन्सिभ' : 'Mobile Ready'}
                 </span>
               </div>
               <div className="stat">
-                <span className="stat-num text-[#ff8175]">99.9%</span>
+                <span className="stat-num text-[#ff8175]">
+                  <CountUpNumber target={99.9} decimals={1} suffix="%" />
+                </span>
                 <span className="stat-label">
                   {language === 'NE' ? 'एसईओ तथा स्पिड' : 'SEO & Speed'}
                 </span>
@@ -218,15 +232,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 </span>
               </div>
               <div className="stat">
-                <span className="stat-num text-[#ff8175]">7+ Yrs</span>
+                <span className="stat-num text-[#ff8175]">
+                  <CountUpNumber target={7} suffix="+ Yrs" />
+                </span>
                 <span className="stat-label">
                   {language === 'NE' ? 'प्रविधि अनुभव' : 'Tech Experience'}
                 </span>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Dhruv Rathee Editorial Awards List (.awards) */}
-            <div className="awards">
+            {/* Editorial Awards List (.awards) */}
+            <Reveal delay={0.16} className="awards">
               
               {/* Award / Milestone 1 */}
               <div className="award group">
@@ -234,7 +250,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 <div>
                   <b className="group-hover:text-[#ff8175] transition-colors flex items-center gap-2">
                     <span>Founder — HamroLms</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#e4342f] opacity-80" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#e4342f] opacity-80 transition-transform group-hover:translate-x-0.5" />
                   </b>
                   <span>
                     {language === 'NE'
@@ -278,19 +294,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 </div>
               </div>
 
-            </div>
+            </Reveal>
 
             {/* Philosophy Quote */}
-            <div className="p-5 rounded-[18px] bg-[rgba(255,255,255,0.02)] border border-[rgba(255,240,238,0.08)]">
+            <Reveal delay={0.2} className="p-5 rounded-[18px] bg-[rgba(255,255,255,0.02)] border border-[rgba(255,240,238,0.08)]">
               <p className="font-serif italic text-base sm:text-lg text-[#f6f3f2]/90 leading-snug">
                 "{language === 'NE' ? about.mottoNe : about.mottoEn}"
               </p>
               <div className="mt-2 text-xs text-[#ff8175] font-semibold">
                 — Rajababu Mehta (Founder, HamroLms)
               </div>
-            </div>
+            </Reveal>
 
-            {/* Dhruv Rathee Disclaimer / Footnote (.who-note) */}
+            {/* Disclaimer / Footnote (.who-note) */}
             <p className="who-note">
               {language === 'NE'
                 ? '* सबै तथ्यांक र आधिकारिक विवरणहरू सार्वजनिक पोर्टफोलियो तथा HamroLms बाट प्रमाणित।'
@@ -305,89 +321,110 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
            FEATURED PLATFORM SHOWCASE CARD (.ac - DR ACADEMY STYLE)
            Showcasing HamroLms (Founder)
            ======================================================== */}
-        <div className="ac flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="relative z-10 max-w-2xl">
-            <div className="ac-tag flex items-center gap-2">
-              <img
-                src="/assets/aistudio/logo_3c930995.png"
-                alt="HamroLms Logo"
-                className="w-4 h-4 rounded-full object-cover shrink-0"
-              />
-              <span>{language === 'NE' ? 'आधिकारिक प्लेटफर्म • संस्थापक' : 'Featured Platform • Founder'}</span>
+        <Reveal delay={0.1}>
+          <div className="ac flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="relative z-10 max-w-2xl">
+              <div className="ac-tag flex items-center gap-2">
+                <img
+                  src="/assets/aistudio/logo_3c930995.png"
+                  alt="HamroLms Logo"
+                  className="w-4 h-4 rounded-full object-cover shrink-0"
+                />
+                <span>{language === 'NE' ? 'आधिकारिक प्लेटफर्म • संस्थापक' : 'Featured Platform • Founder'}</span>
+              </div>
+
+              <h3 className="ac-h">
+                HamroLms — <span className="font-serif italic font-normal text-[#e4342f]">
+                  {language === 'NE' ? 'आधुनिक एआई हब' : 'Next-Gen AI Platform'}
+                </span>
+              </h3>
+
+              <p className="ac-p">
+                {language === 'NE'
+                  ? 'राजाबाबु मेहताद्वारा स्थापित तथा सञ्चालित HamroLms – आधुनिक आर्टिफिसियल इन्टेलिजेन्स, उपयोगी डिजिटल टुल्स तथा रचनात्मक वेबसाइट समाधानहरूको अग्रणी अनलाइन केन्द्र।'
+                  : 'Founded and led by Rajababu Mehta, HamroLms is an interactive platform curating the most powerful artificial intelligence tools, web solutions, and digital resources for creators, businesses, and learners.'}
+              </p>
+
+              <div className="ac-meta">
+                <span className="ac-chip">Founder: Rajababu Mehta</span>
+                <span className="ac-chip">Platform: HamroLms</span>
+                <span className="ac-chip">Status: Live & Verified</span>
+                <span className="ac-chip">Birgunj, Nepal</span>
+              </div>
+
+              <motion.a
+                href="https://hamrolms.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                className="ac-btn btn-sheen group"
+              >
+                <span>{language === 'NE' ? 'HamroLms खोल्नुहोस्' : 'Visit HamroLms'}</span>
+                <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </motion.a>
             </div>
 
-            <h3 className="ac-h">
-              HamroLms — <span className="font-serif italic font-normal text-[#e4342f]">
-                {language === 'NE' ? 'आधुनिक एआई हब' : 'Next-Gen AI Platform'}
-              </span>
-            </h3>
-
-            <p className="ac-p">
-              {language === 'NE'
-                ? 'राजाबाबु मेहताद्वारा स्थापित तथा सञ्चालित HamroLms – आधुनिक आर्टिफिसियल इन्टेलिजेन्स, उपयोगी डिजिटल टुल्स तथा रचनात्मक वेबसाइट समाधानहरूको अग्रणी अनलाइन केन्द्र।'
-                : 'Founded and led by Rajababu Mehta, HamroLms is an interactive platform curating the most powerful artificial intelligence tools, web solutions, and digital resources for creators, businesses, and learners.'}
-            </p>
-
-            <div className="ac-meta">
-              <span className="ac-chip">Founder: Rajababu Mehta</span>
-              <span className="ac-chip">Platform: HamroLms</span>
-              <span className="ac-chip">Status: Live & Verified</span>
-              <span className="ac-chip">Birgunj, Nepal</span>
-            </div>
-
-            <a
-              href="https://hamrolms.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ac-btn"
+            {/* HamroLms Emblem Crest */}
+            <motion.div
+              whileHover={{ scale: 1.06, rotate: 3 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              className="relative z-10 shrink-0 self-center md:self-auto hidden sm:flex flex-col items-center justify-center p-3"
             >
-              <span>{language === 'NE' ? 'HamroLms खोल्नुहोस्' : 'Visit HamroLms'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </a>
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#e4342f]/50 via-white/10 to-transparent border border-white/20 shadow-[0_12px_36px_-8px_rgba(228,52,47,0.45)]">
+                <img
+                  src="/assets/aistudio/logo_3c930995.png"
+                  alt="HamroLms Logo"
+                  className="w-full h-full rounded-full object-cover bg-black"
+                />
+              </div>
+              <span className="mt-2 text-[10.5px] font-bold tracking-widest uppercase text-[#f6f3f2]/40">
+                HamroLms
+              </span>
+            </motion.div>
           </div>
-
-          {/* HamroLms Emblem Crest (mirroring DR Academy crest on dhruvrathee.com) */}
-          <div className="relative z-10 shrink-0 self-center md:self-auto hidden sm:flex flex-col items-center justify-center p-3">
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#e4342f]/50 via-white/10 to-transparent border border-white/20 shadow-[0_12px_36px_-8px_rgba(228,52,47,0.45)] hover:scale-105 transition-transform">
-              <img
-                src="/assets/aistudio/logo_3c930995.png"
-                alt="HamroLms Logo"
-                className="w-full h-full rounded-full object-cover bg-black"
-              />
-            </div>
-            <span className="mt-2 text-[10.5px] font-bold tracking-widest uppercase text-[#f6f3f2]/40">
-              HamroLms
-            </span>
-          </div>
-        </div>
+        </Reveal>
 
       </div>
 
-      {/* Lightbox / Zoom Modal for full photo viewing */}
-      {activePhotoModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setActivePhotoModal(null)}
-        >
-          <div
-            className="relative max-w-4xl max-h-[90vh] bg-[#101216] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      {/* Animated Lightbox / Zoom Modal for full photo viewing */}
+      <AnimatePresence>
+        {activePhotoModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => setActivePhotoModal(null)}
           >
-            <button
-              onClick={() => setActivePhotoModal(null)}
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 transition-colors"
-              aria-label="Close"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 8 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              className="relative max-w-4xl max-h-[90vh] bg-[#101216] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={activePhotoModal}
-              alt="Rajababu Mehta"
-              className="max-h-[85vh] w-auto max-w-full object-contain mx-auto block"
-            />
-          </div>
-        </div>
-      )}
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setActivePhotoModal(null)}
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-[#e4342f] transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+              <img
+                src={activePhotoModal}
+                alt="Rajababu Mehta"
+                className="max-h-[85vh] w-auto max-w-full object-contain mx-auto block"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Mail,
   Phone,
@@ -8,15 +8,13 @@ import {
   Check,
   ExternalLink,
   Clock,
-  Sparkles,
-  Zap,
-  ShieldCheck,
   Loader2,
   CheckCircle2,
   Send,
 } from 'lucide-react';
 import { ContactSettings, Language } from '../types';
 import { loginAsLocalAdmin, saveInquiryToFirestore } from '../services/firebase';
+import { Reveal, SpotlightCard } from './MotionPrimitives';
 
 interface ContactSectionProps {
   language: Language;
@@ -197,7 +195,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header matching dhruvrathee.com Work With Me */}
-        <div className="mb-12 sm:mb-16">
+        <Reveal className="mb-12 sm:mb-16">
           <div className="flex items-center gap-2 mb-3 text-xs font-bold tracking-widest uppercase text-[#f6f3f2]/50">
             <span className="w-2 h-2 rounded-full bg-[#e4342f]" />
             <span>{language === 'NE' ? 'सम्पर्क तथा सहकार्य' : 'Work With Me'}</span>
@@ -223,32 +221,31 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
           {/* Clean Unboxed Status Line */}
           <div className="flex flex-wrap items-center gap-3 mt-4 text-xs text-[#f6f3f2]/60">
-            <span className="text-[#ff8175] font-semibold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#ff8175] animate-pulse" />
-              <span>{language === 'NE' ? 'नयाँ परियोजनाका लागि उपलब्ध' : 'Available for New Projects'}</span>
+            <span className="text-[#ff8175] font-semibold">
+              {language === 'NE' ? 'नयाँ परियोजनाका लागि उपलब्ध' : 'Available for New Projects'}
             </span>
             {nepalTime && (
               <>
                 <span className="text-[#f6f3f2]/30">·</span>
-                <span className="flex items-center gap-1 text-[#f6f3f2]/70">
+                <span className="flex items-center gap-1 text-[#f6f3f2]/70 tabular-nums">
                   <Clock className="w-3.5 h-3.5 text-[#e4342f]" />
                   <span>Birgunj, Nepal: {nepalTime}</span>
                 </span>
               </>
             )}
           </div>
-        </div>
+        </Reveal>
 
         {/* 2-Column Contact Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
           {/* Left Column: Direct Channels */}
-          <div className="lg:col-span-5 space-y-4">
+          <Reveal delay={0.06} className="lg:col-span-5 space-y-4">
             
             {/* Phone Card */}
-            <div
+            <SpotlightCard
               onClick={() => handleCopy(contact.phone, 'phone')}
-              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-all cursor-pointer group shadow-lg"
+              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-colors cursor-pointer group shadow-lg"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3.5">
@@ -277,23 +274,30 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <Phone className="w-3.5 h-3.5" />
                   </a>
                   <button
-                    className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)]"
+                    type="button"
+                    className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)] cursor-pointer"
                     title="Copy phone"
                   >
-                    {copiedType === 'phone' ? (
-                      <Check className="w-3.5 h-3.5 text-[#ff8175]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
+                    <AnimatePresence mode="wait">
+                      {copiedType === 'phone' ? (
+                        <motion.span key="phone-check" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.16 }}>
+                          <Check className="w-3.5 h-3.5 text-[#ff8175]" />
+                        </motion.span>
+                      ) : (
+                        <motion.span key="phone-copy" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.16 }}>
+                          <Copy className="w-3.5 h-3.5" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Email Card */}
-            <div
+            <SpotlightCard
               onClick={() => handleCopy(contact.email, 'email')}
-              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-all cursor-pointer group shadow-lg"
+              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-colors cursor-pointer group shadow-lg"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3.5">
@@ -312,16 +316,29 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     </span>
                   </div>
                 </div>
-                <button className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)]">
-                  {copiedType === 'email' ? <Check className="w-3.5 h-3.5 text-[#ff8175]" /> : <Copy className="w-3.5 h-3.5" />}
+                <button
+                  type="button"
+                  className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)] cursor-pointer"
+                >
+                  <AnimatePresence mode="wait">
+                    {copiedType === 'email' ? (
+                      <motion.span key="email-check" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.16 }}>
+                        <Check className="w-3.5 h-3.5 text-[#ff8175]" />
+                      </motion.span>
+                    ) : (
+                      <motion.span key="email-copy" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.16 }}>
+                        <Copy className="w-3.5 h-3.5" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Location Card */}
-            <div
+            <SpotlightCard
               onClick={() => handleCopy(language === 'NE' ? contact.locationNe : contact.locationEn, 'location')}
-              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-all cursor-pointer group shadow-lg"
+              className="p-5 sm:p-6 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 transition-colors cursor-pointer group shadow-lg"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3.5">
@@ -338,11 +355,24 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <span className="text-[11px] text-[#f6f3f2]/50">Madhesh Province, Nepal</span>
                   </div>
                 </div>
-                <button className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)]">
-                  {copiedType === 'location' ? <Check className="w-3.5 h-3.5 text-[#ff8175]" /> : <Copy className="w-3.5 h-3.5" />}
+                <button
+                  type="button"
+                  className="p-2 rounded-lg bg-[rgba(255,255,255,0.04)] text-[#f6f3f2]/60 hover:text-white border border-[rgba(255,240,238,0.08)] cursor-pointer"
+                >
+                  <AnimatePresence mode="wait">
+                    {copiedType === 'location' ? (
+                      <motion.span key="loc-check" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.16 }}>
+                        <Check className="w-3.5 h-3.5 text-[#ff8175]" />
+                      </motion.span>
+                    ) : (
+                      <motion.span key="loc-copy" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.16 }}>
+                        <Copy className="w-3.5 h-3.5" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Social Channels */}
             <div className="p-5 rounded-[20px] bg-[#101216] border border-[rgba(255,240,238,0.08)]">
@@ -351,18 +381,20 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
               <div className="flex flex-wrap gap-2">
                 {contact.facebookUrl && (
-                  <a
+                  <motion.a
                     href={contact.facebookUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-all"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-colors"
                   >
                     <span>Facebook</span>
                     <ExternalLink className="w-3 h-3 text-[#f6f3f2]/40" />
-                  </a>
+                  </motion.a>
                 )}
                 {contact.instagramUrl && (
-                  <a
+                  <motion.a
                     href={
                       contact.instagramUrl.startsWith('http')
                         ? contact.instagramUrl
@@ -370,30 +402,34 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-all"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-colors"
                   >
                     <span>Instagram (@mr.rajababumehta)</span>
                     <ExternalLink className="w-3 h-3 text-[#f6f3f2]/40" />
-                  </a>
+                  </motion.a>
                 )}
                 {contact.linkedinUrl && (
-                  <a
+                  <motion.a
                     href={contact.linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-all"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.07)] border border-[rgba(255,240,238,0.08)] hover:border-[#e4342f]/40 text-xs font-medium text-[#f6f3f2] transition-colors"
                   >
                     <span>LinkedIn</span>
                     <ExternalLink className="w-3 h-3 text-[#f6f3f2]/40" />
-                  </a>
+                  </motion.a>
                 )}
               </div>
             </div>
 
-          </div>
+          </Reveal>
 
           {/* Right Column: Modern Dark Form */}
-          <div className="lg:col-span-7">
+          <Reveal delay={0.12} className="lg:col-span-7">
             <div className="p-6 sm:p-9 rounded-[24px] bg-[#101216] border border-[rgba(255,240,238,0.09)] shadow-2xl relative">
               
               {isSubmitted ? (
@@ -515,11 +551,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
                   {/* Action Dispatch Bar */}
                   <div className="pt-2">
-                    <button
+                    <motion.button
                       type="submit"
                       id="btn-contact-submit"
                       disabled={isSubmitting}
-                      className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white font-bold text-xs tracking-tight shadow-[0_8px_22px_-6px_rgba(228,52,47,0.7)] transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                      whileHover={{ scale: isSubmitting ? 1 : 1.015, y: isSubmitting ? 0 : -1 }}
+                      whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                      className="btn-sheen w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white font-bold text-xs tracking-tight shadow-[0_8px_22px_-6px_rgba(228,52,47,0.7)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer group"
                     >
                       {isSubmitting ? (
                         <>
@@ -528,18 +567,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                         </>
                       ) : (
                         <>
-                          <Send className="w-4 h-4" />
+                          <Send className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           <span>{language === 'NE' ? 'सिधै सन्देश पठाउनुहोस् (Send Message)' : 'Send Message Directly'}</span>
                         </>
                       )}
-                    </button>
+                    </motion.button>
                   </div>
 
                 </form>
               )}
 
             </div>
-          </div>
+          </Reveal>
 
         </div>
 

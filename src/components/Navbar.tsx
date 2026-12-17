@@ -26,6 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>('#home');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,6 +34,38 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Track currently visible portfolio section for smooth gliding nav underline
+  useEffect(() => {
+    const sectionTargets: Array<{ id: string; href: string }> = [
+      { id: 'home', href: '#home' },
+      { id: 'about', href: '#who' },
+      { id: 'services', href: '#services' },
+      { id: 'skills', href: '#skills' },
+      { id: 'faq', href: '#faq' },
+      { id: 'contact', href: '#contact' },
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          const match = sectionTargets.find((s) => s.id === visible[0].target.id);
+          if (match) setActiveHref(match.href);
+        }
+      },
+      { rootMargin: '-32% 0px -48% 0px', threshold: [0.05, 0.25, 0.5] }
+    );
+
+    sectionTargets.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   // Lock body scroll when the right-side slide-over menu is open
@@ -125,27 +158,44 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Desktop Nav Links (clean, minimal - only main portfolio sections, no posts) */}
           <nav className="hidden lg:flex items-center gap-7">
-            {navItems.filter((item) => !item.isExternal && !item.isPosts).map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-[13px] font-semibold text-[#f6f3f2]/75 hover:text-white tracking-wide transition-colors relative py-1 group/link"
-              >
-                <span>{language === 'NE' ? item.labelNe : item.labelEn}</span>
-                <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[#e4342f] transition-all duration-300 group-hover/link:w-full" />
-              </a>
-            ))}
+            {navItems.filter((item) => !item.isExternal && !item.isPosts).map((item) => {
+              const isActive = activeHref === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => item.href && setActiveHref(item.href)}
+                  className={`text-[13px] font-semibold tracking-wide transition-colors relative py-1 group/link whitespace-nowrap shrink-0 ${
+                    isActive ? 'text-white' : 'text-[#f6f3f2]/70 hover:text-white'
+                  }`}
+                >
+                  <span>{language === 'NE' ? item.labelNe : item.labelEn}</span>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="navbar-active-indicator"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#e4342f] rounded-full shadow-[0_0_8px_rgba(228,52,47,0.85)]"
+                    />
+                  ) : (
+                    <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[#e4342f]/75 transition-all duration-300 group-hover/link:w-full" />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
 
             {/* Direct HamroLms CTA Button with uploaded logo */}
-            <a
+            <motion.a
               href="https://hamrolms.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white text-xs sm:text-[13px] font-bold tracking-tight shadow-[0_6px_22px_-6px_rgba(228,52,47,0.8)] transition-all hover:scale-[1.03]"
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              className="btn-sheen hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#e4342f] hover:bg-[#ff3d38] text-white text-xs sm:text-[13px] font-bold tracking-tight shadow-[0_6px_22px_-6px_rgba(228,52,47,0.8)] transition-colors whitespace-nowrap shrink-0"
               title="Visit HamroLms Platform"
             >
               <img
@@ -155,22 +205,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
               <span>HamroLms</span>
               <ExternalLink className="w-3 h-3 text-white/90" />
-            </a>
+            </motion.a>
 
             {/* Dhruv Rathee Style Burger Button (No 'Menu' text, clean 3-line icon) */}
-            <button
+            <motion.button
               id="btn-dhruv-menu-toggle"
               onClick={() => setDrawerOpen(true)}
-              className="flex items-center justify-center p-2.5 sm:p-3 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.09)] border border-[rgba(255,240,238,0.12)] hover:border-[#e4342f]/50 text-[#f6f3f2] hover:text-[#e4342f] transition-all cursor-pointer group shadow-sm"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.93 }}
+              transition={{ type: 'spring', stiffness: 440, damping: 24 }}
+              className="flex items-center justify-center p-2.5 sm:p-3 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.09)] border border-[rgba(255,240,238,0.12)] hover:border-[#e4342f]/50 text-[#f6f3f2] hover:text-[#e4342f] transition-colors cursor-pointer group shadow-sm"
               aria-label="Toggle navigation drawer"
               title="Toggle navigation"
             >
               <div className="flex flex-col gap-1.5 w-5 justify-center items-end shrink-0">
-                <span className="w-full h-[2px] bg-current rounded-full transition-transform group-hover:translate-x-0.5" />
-                <span className="w-3/4 h-[2px] bg-current rounded-full transition-transform group-hover:w-full group-hover:translate-x-0.5" />
-                <span className="w-full h-[2px] bg-current rounded-full transition-transform group-hover:translate-x-0.5" />
+                <span className="w-full h-[2px] bg-current rounded-full transition-transform duration-300 group-hover:translate-x-0.5" />
+                <span className="w-3/4 h-[2px] bg-current rounded-full transition-all duration-300 group-hover:w-full group-hover:translate-x-0.5" />
+                <span className="w-full h-[2px] bg-current rounded-full transition-transform duration-300 group-hover:translate-x-0.5" />
               </div>
-            </button>
+            </motion.button>
 
           </div>
 
@@ -235,12 +288,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 <nav className="flex flex-col divide-y divide-[rgba(255,240,238,0.06)]">
-                  {navItems.map((item) => {
+                  {navItems.map((item, idx) => {
                     if (item.isPosts) {
                       return (
-                        <button
+                        <motion.button
                           key="nav-posts-action"
                           type="button"
+                          initial={{ opacity: 0, x: 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.35, delay: 0.06 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                          whileTap={{ scale: 0.985 }}
                           onClick={() => {
                             handleLinkClick();
                             onOpenPosts?.();
@@ -268,16 +325,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                             )}
                             <ArrowRight className="w-4 h-4 text-[#e4342f] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                           </div>
-                        </button>
+                        </motion.button>
                       );
                     }
 
                     return (
-                      <a
+                      <motion.a
                         key={item.href}
                         href={item.href}
                         target={item.isExternal ? '_blank' : undefined}
                         rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.35, delay: 0.06 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                        whileTap={{ scale: 0.985 }}
                         onClick={handleLinkClick}
                         className="py-3.5 sm:py-4 flex items-baseline justify-between group transition-all"
                       >
@@ -309,7 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           )}
                           <ArrowRight className="w-4 h-4 text-[#e4342f] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                         </div>
-                      </a>
+                      </motion.a>
                     );
                   })}
                 </nav>

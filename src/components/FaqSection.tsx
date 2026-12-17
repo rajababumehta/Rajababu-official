@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  HelpCircle,
   ChevronDown,
   ExternalLink,
 } from 'lucide-react';
 import { Language, ContactSettings } from '../types';
+import { EDITORIAL_EASE, Reveal } from './MotionPrimitives';
 
 interface FaqSectionProps {
   language: Language;
@@ -99,7 +99,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header matching dhruvrathee.com (.sh) */}
-        <div className="mb-12 sm:mb-16">
+        <Reveal className="mb-12 sm:mb-16">
           <div className="flex items-center gap-2 mb-3 text-xs font-bold tracking-widest uppercase text-[#f6f3f2]/50">
             <span className="w-2 h-2 rounded-full bg-[#e4342f]" />
             <span>{language === 'NE' ? 'प्रक्रिया र उत्तर' : 'Clear Answers'}</span>
@@ -122,28 +122,33 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               ? 'परियोजना सुरु गर्ने प्रक्रिया, समय, मोबाइल अनुकूलता र सहकार्य सम्बन्धी सबै विवरणहरू यहाँ पाउन सक्नुहुन्छ।'
               : 'Everything you need to know about starting a project, technical standards, project timelines, and remote communication.'}
           </p>
-        </div>
+        </Reveal>
 
         {/* FAQ Accordion List */}
         <div className="space-y-3.5 max-w-4xl">
           {faqItems.map((faq, index) => {
             const isOpen = expandedFaq === index;
             return (
-              <div
+              <motion.div
                 key={index}
-                className={`rounded-[20px] border transition-all duration-300 overflow-hidden ${
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: index * 0.04, ease: EDITORIAL_EASE }}
+                className={`rounded-[20px] border transition-colors duration-300 overflow-hidden ${
                   isOpen
                     ? 'bg-[#101216] border-[#e4342f]/40 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.8)]'
                     : 'bg-[#101216]/60 border-[rgba(255,240,238,0.08)] hover:border-[rgba(255,240,238,0.18)] hover:bg-[#101216]'
                 }`}
               >
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.995 }}
                   onClick={() => setExpandedFaq(isOpen ? null : index)}
                   className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 text-[#f6f3f2] hover:text-white transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="font-serif italic text-base sm:text-lg text-[#e4342f] font-normal shrink-0">
+                    <span className="font-serif italic text-base sm:text-lg text-[#e4342f] font-normal shrink-0 tabular-nums">
                       0{index + 1}
                     </span>
                     <span className="text-sm sm:text-base font-bold text-[#f6f3f2]">
@@ -151,15 +156,20 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                     </span>
                   </div>
                   <div
-                    className={`w-7 h-7 rounded-lg border transition-all shrink-0 flex items-center justify-center ${
+                    className={`w-7 h-7 rounded-lg border transition-colors shrink-0 flex items-center justify-center ${
                       isOpen
-                        ? 'bg-[#e4342f] border-[#e4342f] text-white rotate-180 shadow-[0_2px_10px_rgba(228,52,47,0.6)]'
+                        ? 'bg-[#e4342f] border-[#e4342f] text-white shadow-[0_2px_10px_rgba(228,52,47,0.6)]'
                         : 'bg-[rgba(255,255,255,0.04)] border-[rgba(255,240,238,0.08)] text-[#f6f3f2]/60'
                     }`}
                   >
-                    <ChevronDown className="w-4 h-4 transition-transform duration-200" />
+                    <motion.div
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </motion.div>
                   </div>
-                </button>
+                </motion.button>
 
                 <AnimatePresence initial={false}>
                   {isOpen && (
@@ -167,22 +177,24 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
                     >
                       <div className="px-5 sm:px-6 pb-6 pt-2 text-xs sm:text-sm text-[#f6f3f2]/75 border-t border-[rgba(255,240,238,0.06)] leading-relaxed space-y-3">
                         <p>{language === 'NE' ? faq.answerNe : faq.answerEn}</p>
                         
                         {faq.linkUrl && (
                           <div>
-                            <a
+                            <motion.a
                               href={faq.linkUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e4342f] hover:bg-[#ff3d38] text-white text-xs font-bold transition-all shadow-md shadow-[#e4342f]/30"
+                              whileHover={{ scale: 1.03, y: -1 }}
+                              whileTap={{ scale: 0.96 }}
+                              className="btn-sheen inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e4342f] hover:bg-[#ff3d38] text-white text-xs font-bold transition-colors shadow-md shadow-[#e4342f]/30"
                             >
                               <span>{language === 'NE' ? 'HamroLms खोल्नुहोस्' : 'Visit HamroLms'}</span>
                               <ExternalLink className="w-3 h-3" />
-                            </a>
+                            </motion.a>
                           </div>
                         )}
 
@@ -196,26 +208,29 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
         {/* Contact CTA under FAQ */}
-        <div className="mt-12">
+        <Reveal delay={0.1} className="mt-12">
           <p className="text-[#f6f3f2]/60 text-xs sm:text-sm mb-3">
             {language === 'NE'
               ? 'के तपाईँको कुनै अन्य विशेष प्रश्न वा परियोजना सम्बन्धी सोधपुछ छ?'
               : 'Have another specific question or custom website requirement?'}
           </p>
-          <a
+          <motion.a
             href="#contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.08)] border border-[rgba(255,240,238,0.12)] text-[#f6f3f2] font-semibold text-xs sm:text-sm transition-all"
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.08)] border border-[rgba(255,240,238,0.12)] hover:border-[#e4342f]/40 text-[#f6f3f2] font-semibold text-xs sm:text-sm transition-colors group"
           >
             <span>{language === 'NE' ? 'राजाबाबु मेहतालाई सन्देश पठाउनुहोस्' : 'Send a Message to Rajababu Mehta'}</span>
-            <span className="text-[#e4342f]">→</span>
-          </a>
-        </div>
+            <span className="text-[#e4342f] transition-transform duration-300 group-hover:translate-x-1">→</span>
+          </motion.a>
+        </Reveal>
 
       </div>
     </section>

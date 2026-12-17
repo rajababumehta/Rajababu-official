@@ -1101,13 +1101,19 @@ export const PostsFeedView: React.FC<PostsFeedViewProps> = ({
             onClick={() => setLightboxImage(null)}
             className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-md"
           >
-            <button
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setLightboxImage(null)}
               className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-[#e4342f] text-white transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
-            </button>
-            <img
+            </motion.button>
+            <motion.img
+              initial={{ opacity: 0, scale: 0.93 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               src={lightboxImage}
               alt="Enlarged photo"
               className="max-h-[90vh] max-w-[95vw] object-contain rounded-xl shadow-2xl"
@@ -1331,7 +1337,11 @@ const NewsPostCard: React.FC<NewsPostCardProps> = ({
   })();
 
   return (
-    <article className="bg-[#151312] border border-[rgba(255,240,238,0.08)] hover:border-[rgba(255,240,238,0.18)] rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg transition-all">
+    <motion.article
+      whileHover={{ y: -2 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+      className="bg-[#151312] border border-[rgba(255,240,238,0.08)] hover:border-[rgba(255,240,238,0.2)] rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg transition-colors"
+    >
       {/* Top Header: Author + Date */}
       <div className="p-4 sm:p-5 pb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -1436,13 +1446,14 @@ const NewsPostCard: React.FC<NewsPostCardProps> = ({
 
       {/* Direct News Share Bar (Mobile optimized single-row actions) */}
       <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#110f0e] border-t border-[rgba(255,240,238,0.06)] flex items-center justify-between gap-2">
-        <button
+        <motion.button
+          whileTap={{ scale: 0.96 }}
           onClick={onOpenPost}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[rgba(255,255,255,0.04)] hover:bg-[#e4342f]/20 text-xs font-bold text-[#ff8175] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[rgba(255,255,255,0.04)] hover:bg-[#e4342f]/20 text-xs font-bold text-[#ff8175] hover:text-white transition-colors cursor-pointer shrink-0 group/read"
         >
           <span>{language === 'NE' ? 'पूरा पढ्नुहोस्' : 'Read Article'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/read:translate-x-0.5" />
+        </motion.button>
 
         {/* Share Buttons Strip with Real Official Brand Logos */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -1490,6 +1501,6 @@ const NewsPostCard: React.FC<NewsPostCardProps> = ({
           </button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
