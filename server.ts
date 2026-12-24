@@ -568,9 +568,9 @@ async function startServer() {
   // -------------------------------------------------------------
   // 3. Digital Asset Links & Vite / Static Assets Routing
   // -------------------------------------------------------------
-  app.get('/.well-known/assetlinks.json', (_req, res) => {
-    const publicPath = path.resolve(__dirname, 'public', '.well-known', 'assetlinks.json');
-    const distPath = path.resolve(__dirname, 'dist', '.well-known', 'assetlinks.json');
+  const sendAssetLinks = (res: express.Response, relativeSegments: string[]) => {
+    const publicPath = path.resolve(__dirname, 'public', ...relativeSegments);
+    const distPath = path.resolve(__dirname, 'dist', ...relativeSegments);
     const assetLinksPath = fs.existsSync(publicPath) ? publicPath : distPath;
 
     if (!fs.existsSync(assetLinksPath)) {
@@ -580,6 +580,14 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     return res.sendFile(assetLinksPath, { dotfiles: 'allow' });
+  };
+
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    return sendAssetLinks(res, ['.well-known', 'assetlinks.json']);
+  });
+
+  app.get('/well-known/assetlinks,json', (_req, res) => {
+    return sendAssetLinks(res, ['well-known', 'assetlinks,json']);
   });
 
   if (!isProduction && vite) {

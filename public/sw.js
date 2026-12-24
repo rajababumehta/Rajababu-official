@@ -57,6 +57,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/src') ||
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/.well-known') ||
+    url.pathname.startsWith('/well-known') ||
     url.searchParams.has('v') ||
     url.searchParams.has('t')
   ) {
