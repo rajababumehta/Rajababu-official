@@ -566,12 +566,26 @@ async function startServer() {
   });
 
   // -------------------------------------------------------------
-  // 3. Vite or Static Assets Routing
+  // 3. Digital Asset Links & Vite / Static Assets Routing
   // -------------------------------------------------------------
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    const publicPath = path.resolve(__dirname, 'public', '.well-known', 'assetlinks.json');
+    const distPath = path.resolve(__dirname, 'dist', '.well-known', 'assetlinks.json');
+    const assetLinksPath = fs.existsSync(publicPath) ? publicPath : distPath;
+
+    if (!fs.existsSync(assetLinksPath)) {
+      return res.status(404).json({ error: 'assetlinks.json not found' });
+    }
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.sendFile(assetLinksPath, { dotfiles: 'allow' });
+  });
+
   if (!isProduction && vite) {
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, 'dist')));
+    app.use(express.static(path.resolve(__dirname, 'dist'), { dotfiles: 'allow' }));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });

@@ -50,12 +50,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // CRITICAL: NEVER cache or intercept Vite dev server, node_modules, src, or API routes
+  // CRITICAL: NEVER cache or intercept Vite dev server, node_modules, src, API routes, or .well-known
   if (
     url.pathname.startsWith('/node_modules') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src') ||
     url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/.well-known') ||
     url.searchParams.has('v') ||
     url.searchParams.has('t')
   ) {
